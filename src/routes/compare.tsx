@@ -2,14 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
 import { flagLabel, getStore, rackSearch, type Store } from "@/data/racks";
 import { useRacksStore } from "@/lib/venue-store";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/compare")({
-  head: () => ({
-    meta: [
-      { title: "Compare thrift shops — Racks" },
-      { name: "description", content: "Compare up to three shops on Sunday, furniture, books, bargain floors, and hours." },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Compare thrift shops — Racks",
+      description: "Compare up to three shops on Sunday, furniture, books, bargain floors, and hours.",
+      path: "/compare",
+      noindex: true,
+    }),
   component: ComparePage,
 });
 

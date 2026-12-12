@@ -2,17 +2,28 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PlaceGrid } from "@/components/site/place-card";
 import { Shell } from "@/components/site/shell";
 import { getStore, loopBySlug } from "@/data/racks";
+import { breadcrumbLd, itemListLd, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/loops/$slug")({
   loader: ({ params }) => ({ slug: params.slug }),
   head: ({ loaderData }) => {
     const loop = loopBySlug(loaderData?.slug ?? "");
-    return {
-      meta: [
-        { title: loop ? `${loop.title} — Racks` : "Loop — Racks" },
-        { name: "description", content: loop?.description ?? "Thrift loop." },
-      ],
-    };
+    const path = loop ? `/loops/${loop.slug}` : "/loops";
+    const stops = loop ? loop.stops.map((item) => getStore(item)).filter((item) => item != null) : [];
+    return seoHead({
+      title: loop ? `${loop.title} — Racks` : "Loop — Racks",
+      description: loop?.description ?? "Thrift loop.",
+      path,
+      jsonLd: loop
+        ? [
+            itemListLd(loop.title, path, stops),
+            breadcrumbLd([
+              { name: "Racks", path: "/" },
+              { name: loop.title, path },
+            ]),
+          ]
+        : [],
+    });
   },
   component: LoopPage,
 });

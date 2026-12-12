@@ -1,17 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
 import { cities, dropsInCity, stores, storesInCity } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/cities/")({
-  head: () => ({
-    meta: [
-      { title: "Thrift stores by city — Racks" },
-      {
-        name: "description",
-        content: "City pages for Memphis, Southaven, and the towns where a shop or a drop-off needs a straight answer.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Thrift stores by city — Racks",
+      description: "City pages for Memphis, Southaven, and the towns where a shop or a drop-off needs a straight answer.",
+      path: "/cities",
+    }),
   component: CitiesPage,
 });
 

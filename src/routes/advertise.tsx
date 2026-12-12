@@ -4,17 +4,15 @@ import { AdSlot } from "@/components/site/ad-slot";
 import { btnPrimary, field, Shell } from "@/components/site/shell";
 import { holdPin, saveLead, useRacksStore } from "@/lib/venue-store";
 import { getStore } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/advertise")({
-  head: () => ({
-    meta: [
-      { title: "Advertise on Racks" },
-      {
-        name: "description",
-        content: "Featured pins are capped at two per city. Display slots stay empty until the pages have visitors.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Advertise on Racks",
+      description: "Featured pins are capped at two per city. Display slots stay empty until the pages have visitors.",
+      path: "/advertise",
+    }),
   component: AdvertisePage,
 });
 

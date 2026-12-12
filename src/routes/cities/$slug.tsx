@@ -4,26 +4,34 @@ import { PinPreview } from "@/components/site/pin-preview";
 import { PlaceGrid } from "@/components/site/place-card";
 import { Shell } from "@/components/site/shell";
 import { cityBySlug, dropsInCity, stores, storesInCity } from "@/data/racks";
+import { breadcrumbLd, itemListLd, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/cities/$slug")({
   loader: ({ params }) => ({ slug: params.slug }),
   head: ({ loaderData }) => {
     const city = cityBySlug(loaderData?.slug ?? "");
     const shops = storesInCity(loaderData?.slug ?? "");
+    const drops = dropsInCity(loaderData?.slug ?? "");
     const title = !city
       ? "City — Racks"
       : shops.length
         ? `Thrift stores in ${city.name} — Racks`
         : `Where to donate clothes in ${city.name} — Racks`;
-    return {
-      meta: [
-        { title },
-        {
-          name: "description",
-          content: city?.intro[0] ?? "Thrift stores by city.",
-        },
-      ],
-    };
+    const path = city ? `/cities/${city.slug}` : "/cities";
+    return seoHead({
+      title,
+      description: city?.intro[0] ?? "Thrift stores by city.",
+      path,
+      jsonLd: city
+        ? [
+            itemListLd(title.replace(" — Racks", ""), path, [...shops, ...drops]),
+            breadcrumbLd([
+              { name: "Racks", path: "/" },
+              { name: city.name, path },
+            ]),
+          ]
+        : [],
+    });
   },
   component: CityPage,
 });

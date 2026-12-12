@@ -1,18 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
 import { cities, fits, openStores, stores } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/grow")({
-  head: () => ({
-    meta: [
-      { title: "The directory playbook — Racks" },
-      {
-        name: "description",
-        content:
-          "What Frey Chu actually did on the $150k thrift directory, what this site copies, and what no build can guarantee.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "The directory playbook — Racks",
+      description:
+        "What Frey Chu actually did on the $150k thrift directory, what this site copies, and what no build can guarantee.",
+      path: "/grow",
+    }),
   component: GrowPage,
 });
 

@@ -3,14 +3,16 @@ import { PlaceGrid } from "@/components/site/place-card";
 import { Shell } from "@/components/site/shell";
 import { getStore, rackSearch } from "@/data/racks";
 import { useRacksStore } from "@/lib/venue-store";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/shortlist")({
-  head: () => ({
-    meta: [
-      { title: "Shortlist — Racks" },
-      { name: "description", content: "Shops you saved on this device." },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Shortlist — Racks",
+      description: "Shops you saved on this device.",
+      path: "/shortlist",
+      noindex: true,
+    }),
   component: ShortlistPage,
 });
 

@@ -4,6 +4,7 @@ import { AdSlot } from "@/components/site/ad-slot";
 import { PinPreview } from "@/components/site/pin-preview";
 import { Shell } from "@/components/site/shell";
 import { type Store, stores } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 import {
   DAY_NAMES,
   dayWindowLabel,
@@ -16,16 +17,13 @@ import {
 } from "@/lib/hours";
 
 export const Route = createFileRoute("/open")({
-  head: () => ({
-    meta: [
-      { title: "Thrift stores open today in Memphis — Racks" },
-      {
-        name: "description",
-        content:
-          "Which Mid-South thrift shops are open right now, in Memphis time, from the hours already printed on each listing. Donation centers stay on their own list.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Thrift stores open today in Memphis — Racks",
+      description:
+        "Which Mid-South thrift shops are open right now, in Memphis time, from the hours already printed on each listing. Donation centers stay on their own list.",
+      path: "/open",
+    }),
   component: OpenPage,
 });
 

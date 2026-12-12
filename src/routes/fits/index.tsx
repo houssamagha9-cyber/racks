@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
 import { fits, stores } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/fits/")({
-  head: () => ({
-    meta: [
-      { title: "Sunday, furniture, books, bargain barns — Racks" },
-      {
-        name: "description",
-        content: "Filter pages for thrift questions a map does not answer: open Sunday, furniture, books, and bargain barns.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Sunday, furniture, books, bargain barns — Racks",
+      description:
+        "Filter pages for thrift questions a map does not answer: open Sunday, furniture, books, and bargain barns.",
+      path: "/fits",
+    }),
   component: FitsPage,
 });
 

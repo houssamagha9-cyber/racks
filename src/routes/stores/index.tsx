@@ -5,6 +5,7 @@ import { SearchForm } from "@/components/site/search-form";
 import { Shell } from "@/components/site/shell";
 import { filterStores, rackSearch, stores, type RackSearch } from "@/data/racks";
 import { useRacksStore } from "@/lib/venue-store";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/stores/")({
   validateSearch: (search: Record<string, unknown>): RackSearch =>
@@ -16,15 +17,12 @@ export const Route = createFileRoute("/stores/")({
       books: search.books === "yes" ? "yes" : "",
       bargain: search.bargain === "yes" ? "yes" : "",
     }),
-  head: () => ({
-    meta: [
-      { title: "Thrift shops — Racks" },
-      {
-        name: "description",
-        content: "Filter Mid-South thrift shops by city, Sunday hours, furniture, books, and bargain barns.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Thrift shops — Racks",
+      description: "Filter Mid-South thrift shops by city, Sunday hours, furniture, books, and bargain barns.",
+      path: "/stores",
+    }),
   component: BrowsePage,
 });
 

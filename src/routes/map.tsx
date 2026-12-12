@@ -1,17 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
 import { chains, cities, fits, loops, openStores, stores, storesInCity } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/map")({
-  head: () => ({
-    meta: [
-      { title: "Every page — Racks" },
-      {
-        name: "description",
-        content: "Index of every thrift shop, donation center, city, and filter on Racks.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Every page — Racks",
+      description: "Index of every thrift shop, donation center, city, and filter on Racks.",
+      path: "/map",
+    }),
   component: MapPage,
 });
 

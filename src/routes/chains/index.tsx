@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
 import { chains, stores } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/chains/")({
-  head: () => ({
-    meta: [
-      { title: "Goodwill, Habitat, vintage, resale — Racks" },
-      {
-        name: "description",
-        content: "Chain pages for the thrift names people actually type: Goodwill shops, Habitat ReStore, vintage, and resale.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Goodwill, Habitat, vintage, resale — Racks",
+      description:
+        "Chain pages for the thrift names people actually type: Goodwill shops, Habitat ReStore, vintage, and resale.",
+      path: "/chains",
+    }),
   component: ChainsPage,
 });
 

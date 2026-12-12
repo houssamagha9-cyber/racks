@@ -3,17 +3,27 @@ import { AdSlot } from "@/components/site/ad-slot";
 import { PlaceGrid } from "@/components/site/place-card";
 import { Shell } from "@/components/site/shell";
 import { fitBySlug, stores } from "@/data/racks";
+import { breadcrumbLd, itemListLd, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/fits/$slug")({
   loader: ({ params }) => ({ slug: params.slug }),
   head: ({ loaderData }) => {
     const fit = fitBySlug(loaderData?.slug ?? "");
-    return {
-      meta: [
-        { title: fit ? `${fit.title} — Racks` : "Filter — Racks" },
-        { name: "description", content: fit?.description ?? "Thrift filter." },
-      ],
-    };
+    const path = fit ? `/fits/${fit.slug}` : "/fits";
+    return seoHead({
+      title: fit ? `${fit.title} — Racks` : "Filter — Racks",
+      description: fit?.description ?? "Thrift filter.",
+      path,
+      jsonLd: fit
+        ? [
+            itemListLd(fit.title, path, stores.filter(fit.test)),
+            breadcrumbLd([
+              { name: "Racks", path: "/" },
+              { name: fit.title, path },
+            ]),
+          ]
+        : [],
+    });
   },
   component: FitPage,
 });

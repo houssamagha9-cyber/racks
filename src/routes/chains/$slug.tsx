@@ -3,17 +3,27 @@ import { AdSlot } from "@/components/site/ad-slot";
 import { PlaceGrid } from "@/components/site/place-card";
 import { Shell } from "@/components/site/shell";
 import { chainBySlug, stores } from "@/data/racks";
+import { breadcrumbLd, itemListLd, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/chains/$slug")({
   loader: ({ params }) => ({ slug: params.slug }),
   head: ({ loaderData }) => {
     const chain = chainBySlug(loaderData?.slug ?? "");
-    return {
-      meta: [
-        { title: chain ? `${chain.title} — Racks` : "Chain — Racks" },
-        { name: "description", content: chain?.description ?? "Thrift chain." },
-      ],
-    };
+    const path = chain ? `/chains/${chain.slug}` : "/chains";
+    return seoHead({
+      title: chain ? `${chain.title} — Racks` : "Chain — Racks",
+      description: chain?.description ?? "Thrift chain.",
+      path,
+      jsonLd: chain
+        ? [
+            itemListLd(chain.title, path, stores.filter(chain.test)),
+            breadcrumbLd([
+              { name: "Racks", path: "/" },
+              { name: chain.title, path },
+            ]),
+          ]
+        : [],
+    });
   },
   component: ChainPage,
 });

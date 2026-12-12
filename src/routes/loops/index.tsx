@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
 import { loops } from "@/data/racks";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/loops/")({
-  head: () => ({
-    meta: [
-      { title: "Thrift loops — Racks" },
-      { name: "description", content: "Short driving loops that only stack shops whose hours can share a day." },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Thrift loops — Racks",
+      description: "Short driving loops that only stack shops whose hours can share a day.",
+      path: "/loops",
+    }),
   component: LoopsPage,
 });
 

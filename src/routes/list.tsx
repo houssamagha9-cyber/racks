@@ -3,14 +3,16 @@ import { useState } from "react";
 import { btnPrimary, field, Shell } from "@/components/site/shell";
 import { cities, type Flag, type Store } from "@/data/racks";
 import { saveCustom } from "@/lib/venue-store";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/list")({
-  head: () => ({
-    meta: [
-      { title: "Add a shop — Racks" },
-      { name: "description", content: "Add a thrift shop you can verify. It stays on this device." },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Add a shop — Racks",
+      description: "Add a thrift shop you can verify. It stays on this device.",
+      path: "/list",
+      noindex: true,
+    }),
   component: ListPage,
 });
 

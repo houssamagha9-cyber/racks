@@ -11,21 +11,31 @@ import {
   kindLabel,
   rackSearch,
   stores,
-  type Store,
 } from "@/data/racks";
-import { openingHoursSpecification } from "@/lib/hours";
 import { bumpStat, holdPin, toggleCompare, toggleShortlist, useRacksStore } from "@/lib/venue-store";
+import { breadcrumbLd, seoHead, storeLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/stores/$slug")({
   loader: ({ params }) => ({ slug: params.slug }),
   head: ({ loaderData }) => {
     const place = getStore(loaderData?.slug ?? "");
-    return {
-      meta: [
-        { title: place ? `${place.name} — Racks` : "Shop — Racks" },
-        { name: "description", content: place?.blurb ?? "Thrift shop." },
-      ],
-    };
+    const city = place ? cityBySlug(place.citySlug) : null;
+    const path = place ? `/stores/${place.slug}` : "/stores";
+    return seoHead({
+      title: place ? `${place.name} — Racks` : "Shop — Racks",
+      description: place?.blurb ?? "Thrift shop.",
+      path,
+      jsonLd: place
+        ? [
+            storeLd(place),
+            breadcrumbLd([
+              { name: "Racks", path: "/" },
+              { name: city?.name ?? place.city, path: city ? `/cities/${city.slug}` : "/cities" },
+              { name: place.name, path },
+            ]),
+          ]
+        : [],
+    });
   },
   component: PlacePage,
 });
@@ -64,7 +74,6 @@ function PlacePage() {
 
   return (
     <Shell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(place) }} />
       <article className="mx-auto w-full max-w-6xl px-5 py-10">
         <p className="text-sm text-muted">
           {city ? (
@@ -181,28 +190,4 @@ function Fact({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-fg">{value}</p>
     </div>
   );
-}
-
-function jsonLd(place: Store) {
-  const data: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@type": place.role === "dropoff" ? "LocalBusiness" : "ThriftStore",
-    name: place.name,
-    description: place.blurb,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: place.address,
-      addressLocality: place.city,
-      addressRegion: place.state,
-      addressCountry: "US",
-    },
-  };
-  if (place.phone) data.telephone = place.phone;
-  if (place.website) data.url = place.website;
-  const hours = openingHoursSpecification(place.hours);
-  if (!place.closed && hours.length > 0) data.openingHoursSpecification = hours;
-  if (place.lat != null && place.lng != null) {
-    data.geo = { "@type": "GeoCoordinates", latitude: place.lat, longitude: place.lng };
-  }
-  return JSON.stringify(data);
 }

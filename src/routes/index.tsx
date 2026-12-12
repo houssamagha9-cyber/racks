@@ -4,19 +4,38 @@ import { SearchForm } from "@/components/site/search-form";
 import { Shell } from "@/components/site/shell";
 import { PlaceGrid } from "@/components/site/place-card";
 import { cities, fits, openStores, stores } from "@/data/racks";
+import { faqLd, itemListLd, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   component: Home,
-  head: () => ({
-    meta: [
-      { title: "Thrift stores in Memphis and the Mid-South — Racks" },
-      {
-        name: "description",
-        content:
-          "Thrift stores in Memphis, Southaven, Collierville, Hernando, and nearby towns. Shops separated from donation centers, with Sunday, furniture, and books marked only when a source says so.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Thrift stores in Memphis and the Mid-South — Racks",
+      description:
+        "Thrift stores in Memphis, Southaven, Collierville, Hernando, and nearby towns. Shops separated from donation centers, with Sunday, furniture, and books marked only when a source says so.",
+      path: "/",
+      jsonLd: [
+        itemListLd(
+          "Thrift stores to start with in Memphis and the Mid-South",
+          "/",
+          openStores().filter((item) => item.pick),
+        ),
+        faqLd([
+          {
+            q: "Does Racks list donation drop-offs as thrift stores?",
+            a: "No. Shops and drop-offs are never the same list. A pin that only takes donations is not listed as a store.",
+          },
+          {
+            q: "How does Racks mark Sunday hours, furniture, and books?",
+            a: "Sunday, furniture, books, and bargain barns are filled in only when a source said so. If the source did not say, the field stays unstated.",
+          },
+          {
+            q: "Is Goodwill on Austin Peay Highway in Memphis still open?",
+            a: "No. Goodwill marks Goodwill Austin Peay at 3830 Austin Peay Highway, Memphis, TN 38128 permanently closed. Do not drive there.",
+          },
+        ]),
+      ],
+    }),
 });
 
 function Home() {
