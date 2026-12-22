@@ -50,7 +50,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <p className="font-display text-2xl text-fg">Racks</p>
             <p className="mt-2 text-sm text-muted">
               Thrift shops in Memphis and the Mid-South. A shop is listed only with an address and hours from the
-              store’s own site or a dated local guide. Photographs are illustrations, not the store.
+              store’s own site, a dated local guide, or matching public listings. Photographs are illustrations, not the store.
             </p>
           </div>
           <div>
