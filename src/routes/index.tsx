@@ -15,11 +15,11 @@ const HOME_FAQ = [
   },
   {
     q: "Which Memphis thrift stores are open on Sunday?",
-    a: "The Goodwill stores are open Sunday 10am–6pm. Flashback, Second Kiss Vintage, and Blue Suede Vintage open Sunday afternoon. Habitat ReStore, the Salvation Army, Blues City Thrift, Legacy Thrift, and Repeat Boutique are closed Sunday.",
+    a: "The Goodwill stores and AMVETS are open Sunday 10am–6pm, and City Thrift is open noon–7pm. Flashback, Second Kiss Vintage, and Blue Suede Vintage open Sunday afternoon. Habitat ReStore, the Salvation Army, Blues City Thrift, Legacy Thrift, and Repeat Boutique are closed Sunday.",
   },
   {
     q: "Where can I find used furniture in Memphis?",
-    a: "Habitat ReStore on Winchester Road and in Collierville, Legacy Thrift on Macon Road, Blues City Thrift on Quince Road, Repeat Boutique on Summer Avenue, and Flashback on Central Avenue all carry furniture.",
+    a: "Habitat ReStore on Winchester Road and in Collierville, City Thrift on Summer Avenue, Legacy Thrift on Macon Road, Blues City Thrift on Quince Road, Repeat Boutique on Summer Avenue, and Flashback on Central Avenue all carry furniture.",
   },
   {
     q: "Does Racks list donation drop-offs as thrift stores?",
@@ -164,7 +164,7 @@ function Home() {
           <li>
             <Link to="/fits/$slug" params={{ slug: "kids" }} className="block rounded-lg border border-line px-4 py-4 hover:border-brass">
               <span className="text-xl text-fg">Kids and toys</span>
-              <span className="mt-1 block text-sm text-muted">One sourced shop. Once Upon a Child had no printed hours.</span>
+              <span className="mt-1 block text-sm text-muted">Thrift stores that carry toys and kids’ things.</span>
             </Link>
           </li>
         </ul>
