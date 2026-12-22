@@ -34,6 +34,8 @@ export type City = {
   name: string;
   state: string;
   intro: string[];
+  /** Places other publications name here that Racks has not confirmed. Shown as plain text, never as listings. */
+  unconfirmed?: string[];
 };
 
 export type Loop = {
@@ -47,6 +49,9 @@ export type Loop = {
 export type Chain = {
   slug: string;
   title: string;
+  /** Page H1 and browser title, written the way people search. */
+  heading: string;
+  seoTitle: string;
   description: string;
   body: string[];
   test: (store: Store) => boolean;
@@ -55,6 +60,9 @@ export type Chain = {
 export type Fit = {
   slug: string;
   title: string;
+  /** Page H1 and browser title, written the way people search. */
+  heading: string;
+  seoTitle: string;
   description: string;
   body: string[];
   test: (store: Store) => boolean;
@@ -72,27 +80,27 @@ export type RackSearch = {
 const plates = [
   {
     image: "/media/loft.jpg",
-    imageAlt: "A brick warehouse interior. Room plate, not a photograph of this shop.",
+    imageAlt: "A brick warehouse interior. Illustration, not a photograph of this shop.",
   },
   {
     image: "/media/barn.jpg",
-    imageAlt: "A timber hall. Room plate, not a photograph of this shop.",
+    imageAlt: "A timber hall. Illustration, not a photograph of this shop.",
   },
   {
     image: "/media/dining.jpg",
-    imageAlt: "A dark wood table. Room plate, not a photograph of this shop.",
+    imageAlt: "A dark wood table. Illustration, not a photograph of this shop.",
   },
   {
     image: "/media/theater.jpg",
-    imageAlt: "A dim hall. Room plate, not a photograph of this shop.",
+    imageAlt: "A dim hall. Illustration, not a photograph of this shop.",
   },
   {
     image: "/media/waterfront.jpg",
-    imageAlt: "A wide room with light from one side. Room plate, not a photograph of this shop.",
+    imageAlt: "A wide room with light from one side. Illustration, not a photograph of this shop.",
   },
   {
     image: "/media/garden.jpg",
-    imageAlt: "An evening courtyard. Room plate, not a photograph of this shop.",
+    imageAlt: "An evening courtyard. Illustration, not a photograph of this shop.",
   },
 ];
 
@@ -108,7 +116,10 @@ const GW_SOURCE =
   "Goodwill Memphis locations map on goodwillmemphis.org/locations, read November 8, 2026. Hours are the map’s own text. Call before you drive.";
 const HEY =
   "Hey Memphis, “Thrift Stores in Memphis,” updated October 11, 2026. Hours are as that guide printed them.";
-const HAB = "Habitat for Humanity of Greater Memphis ReStore page, memphishabitat.com/restore/shop.";
+const OUTLET =
+  "Goodwill Memphis, Hickory Hill Outlet grand opening page on goodwillmemphis.org, read December 22, 2026. Call before you drive.";
+const LEGACY = "Legacy Thrift page on bellevue.org/legacy-thrift, read December 22, 2026, with the item list from the October 11, 2026 Hey Memphis guide.";
+const HAB = "Habitat for Humanity of Greater Memphis ReStore page, memphishabitat.com/restore/shop and /restore/donate, read December 22, 2026.";
 
 function shop(partial: Omit<Store, "image" | "imageAlt" | "role">): Store {
   return { role: "shop", ...partial, ...plate() };
@@ -220,10 +231,10 @@ const shopList: Store[] = [
     lat: 35.204,
     lng: -89.8337486,
     pick: true,
-    blurb: "Goodwill’s bargain counter at the Stage Road campus. Shorter hours than the full store next to it. Not a pay-by-the-pound outlet.",
+    blurb: "Goodwill’s bargain counter at the Stage Road campus. Shorter hours than the full store next to it.",
     about: [
       "The map titles this Stage Rd. Bargain Barn and prints Monday–Saturday 9am–6pm, Sunday 10am–6pm.",
-      "Mid-South Goodwill does not publish a pay-by-the-pound outlet in this set. A bargain barn is a cheaper Goodwill floor, not the blue-bin outlets other states run.",
+      "Several bin directories describe this address as pay-by-the-pound. Goodwill’s own map does not print the pricing, so call before you count on it. Goodwill’s newest outlet is at 3700 Hickory Hill Road.",
     ],
     source: GW_SOURCE,
   }),
@@ -332,22 +343,50 @@ const shopList: Store[] = [
     lat: 34.8204629,
     lng: -89.9702519,
     pick: false,
-    blurb: "Hernando’s full Goodwill shop. The bargain barn is on East Commerce Street, not this building.",
+    blurb: "Hernando’s Goodwill shop, and the only one left in town. The outlet on East Commerce Street closed December 11, 2026.",
     about: [
       "Hernando East Store & Donation Center, 2670 McIngvale Road. Monday–Saturday 9am–8pm, Sunday 10am–6pm.",
-      "From Southaven this is the next shop south after Stateline Road. The bargain barn at 480 East Commerce Street closes earlier.",
+      "From Southaven this is the next shop south after Stateline Road. The Hernando outlet at 480 East Commerce Street closed on December 11, 2026 and moved to Hickory Hill in Memphis. Goodwill says this store stays open.",
     ],
     source: GW_SOURCE,
   }),
   shop({
     slug: "goodwill-hernando-bargain",
-    name: "Goodwill Hernando Bargain Barn",
+    name: "Goodwill Hernando Outlet (Bargain Barn)",
     city: "Hernando",
     citySlug: "hernando",
     state: "MS",
     address: "480 East Commerce Street, Hernando, MS 38632",
-    phone: "(662) 429-4043",
-    website: GW,
+    phone: null,
+    website: "https://www.goodwillmemphis.org/hickory-hill-outlet-grand-opening",
+    hours: "Permanently closed",
+    sunday: "no",
+    furniture: "no",
+    books: "no",
+    kids: "no",
+    bargain: "no",
+    donation: "no",
+    kind: "bargain",
+    closed: true,
+    lat: 34.8246318,
+    lng: -89.9815082,
+    pick: false,
+    blurb: "Permanently closed. The last day was December 11, 2026. The outlet moved to 3700 Hickory Hill Road in Memphis.",
+    about: [
+      "Goodwill Memphis says the Hernando Outlet’s final day was Friday, December 11, 2026. Its replacement is the Hickory Hill Outlet at 3700 Hickory Hill Road, Memphis, which opened December 17.",
+      "Goodwill has not left Hernando. The Hernando East store and donation center at 2670 McIngvale Road is still open.",
+    ],
+    source: OUTLET,
+  }),
+  shop({
+    slug: "goodwill-hickory-hill-outlet",
+    name: "Goodwill Hickory Hill Outlet",
+    city: "Memphis",
+    citySlug: "memphis",
+    state: "TN",
+    address: "3700 Hickory Hill Rd, Memphis, TN 38115",
+    phone: "(901) 323-6221",
+    website: "https://www.goodwillmemphis.org/hickory-hill-outlet-grand-opening",
     hours: "Mon–Sat 9am–6pm, Sunday 10am–6pm",
     sunday: "yes",
     furniture: "unstated",
@@ -357,15 +396,16 @@ const shopList: Store[] = [
     donation: "yes",
     kind: "bargain",
     closed: false,
-    lat: 34.8246318,
-    lng: -89.9815082,
-    pick: false,
-    blurb: "Hernando’s bargain barn. Weekday close is 6pm, two hours earlier than the McIngvale store.",
+    lat: null,
+    lng: null,
+    pick: true,
+    blurb: "Memphis Goodwill’s new outlet, open since December 17, 2026. It replaced the Hernando outlet. Open seven days.",
     about: [
-      "Goodwill titles it Hernando Bargain Barn & Donation Center, phone (662) 429-4043, Monday–Saturday 9am–6pm, Sunday 10am–6pm.",
-      "It is not a by-the-pound outlet. If you need the longer evening hours, use Hernando East on McIngvale.",
+      "The outlet is 39,000 square feet at 3700 Hickory Hill Road, with a drive-thru donation door beside it. Shopping and donation hours are the same: Monday–Saturday 9am–6pm, Sunday 10am–6pm. The phone number is Goodwill’s main line.",
+      "Goodwill’s opening page does not say whether goods are priced by the pound, so Racks does not say it either. Ask before you make a special trip for the bins.",
+      "Goodwill says a full retail store and an Excel Center adult high school are planned for the same building later. Neither is open yet.",
     ],
-    source: GW_SOURCE,
+    source: OUTLET,
   }),
   shop({
     slug: "goodwill-millington",
@@ -416,10 +456,10 @@ const shopList: Store[] = [
     lat: 35.3468615,
     lng: -89.906261,
     pick: false,
-    blurb: "The Millington bargain floor, next door to the full store. Not a bins outlet.",
+    blurb: "The Millington bargain floor, next door to the full store. Open Sunday.",
     about: [
       "Goodwill lists Millington Bargain Center at 8061 US HWY 51 N, Monday–Saturday 9am–6pm, Sunday 10am–6pm.",
-      "Same campus idea as Stage Road and Hernando: a full store plus a cheaper floor with an earlier weekday close.",
+      "Same idea as Stage Road: a full store plus a cheaper floor with an earlier weekday close.",
     ],
     source: GW_SOURCE,
   }),
@@ -616,6 +656,7 @@ const shopList: Store[] = [
     about: [
       "Habitat for Humanity of Greater Memphis prints this address and these hours: Tuesday–Saturday 11am–5pm, closed Sunday and Monday, (901) 737-8673.",
       "The organization says the floor carries donated furniture, appliances, décor, and building supplies. It is not a clothing Goodwill. Riverdale Goodwill is down Winchester and does open Sunday.",
+      "To donate, bring items to the donation area behind the store Tuesday–Saturday 11am–5pm, or schedule a pickup through Habitat’s site. It does not take clothing, mattresses, toys, or tube TVs.",
     ],
     source: HAB,
   }),
@@ -737,9 +778,9 @@ const shopList: Store[] = [
     city: "Memphis",
     citySlug: "memphis",
     state: "TN",
-    address: "6184 Macon Rd, Memphis, TN",
-    phone: null,
-    website: null,
+    address: "6184 Macon Rd, Memphis, TN 38134",
+    phone: "(901) 372-1085",
+    website: "https://www.bellevue.org/legacy-thrift/",
     hours: "Mon, Wed, Fri, Sat 10am–4pm",
     sunday: "no",
     furniture: "yes",
@@ -754,8 +795,8 @@ const shopList: Store[] = [
     pick: false,
     blurb: "Four-day shop on Macon. Clothing, furniture, housewares, books, toys, and games. Closed Sunday, Tuesday, and Thursday.",
     about: [
-      "Hey Memphis: Legacy Thrift, 6184 Macon Rd, open Monday, Wednesday, Friday, and Saturday, 10am–4pm. Donations taken those same hours.",
-      "The guide says the racks hold clothing, furniture, housewares, books, toys, and games, and that mattresses, encyclopedias, and tube TVs are refused. Call if you are donating anything large.",
+      "Legacy Thrift is open Monday, Wednesday, Friday, and Saturday, 10am–4pm, and takes donations during those hours. For large items the store schedules pickups at (901) 634-7275. Proceeds support Bellevue missions and Bible League International.",
+      "The Hey Memphis guide says the racks hold clothing, furniture, housewares, books, toys, and games, and that mattresses, encyclopedias, and tube TVs are refused. Call if you are donating anything large.",
     ],
     source: HEY,
   }),
@@ -979,8 +1020,14 @@ export const cities: City[] = [
     name: "Memphis",
     state: "Tennessee",
     intro: [
-      "Memphis is where this list is thick enough to answer “thrift stores in Memphis” without padding. Shops below are either on the Goodwill Memphis map or in the October 11, 2026 Hey Memphis guide, plus Habitat’s own ReStore page.",
-      "Drop-off pins are listed under the shops, not mixed in. Central, Poplar, Covington Pike, Kirby, Summer, Whitten, Winchester, and the others are donation centers. The Austin Peay Highway shop is marked permanently closed.",
+      "Memphis has full Goodwill stores on Union Avenue, Stage Road, and Winchester Road, a Goodwill outlet that opened on Hickory Hill Road on December 17, 2026, a Habitat ReStore for furniture, and independent thrift and vintage shops from Midtown to Quince Road. Every shop below has an address and printed hours.",
+      "If you want to shop on a Sunday, the Goodwill stores are open 10am–6pm. Habitat, the Salvation Army, Blues City, Legacy, and Repeat Boutique are closed that day.",
+      "Donation-only centers are listed under the shops, not mixed in. The Austin Peay Highway Goodwill is permanently closed.",
+    ],
+    unconfirmed: [
+      "City Thrift, 5124 Summer Ave",
+      "AMVETS Thrift Store, 2526 Elvis Presley Blvd",
+      "Park Avenue Thrift, 3899 Park Ave",
     ],
   },
   {
@@ -989,7 +1036,11 @@ export const cities: City[] = [
     state: "Mississippi",
     intro: [
       "Southaven has one Goodwill shop: 925 Stateline Road West. That is the whole in-city retail list from Goodwill’s map.",
-      "57 Stateline Road and 1514 Goodman Road are attended donation centers. Horn Lake’s 2540 Goodman Road is drop-off only. If you want a second and third shop the same day, Hernando has a full store and a bargain barn.",
+      "57 Stateline Road and 1514 Goodman Road are attended donation centers. Horn Lake’s 2540 Goodman Road is drop-off only. If you want a second shop the same day, drive south to the Hernando East Goodwill. The Hernando outlet closed on December 11, 2026.",
+    ],
+    unconfirmed: [
+      "Park Avenue Value Store, 8074 U.S. 51",
+      "Southaven Antiques and Gifts, 310 Stateline Road West",
     ],
   },
   {
@@ -1006,8 +1057,8 @@ export const cities: City[] = [
     name: "Hernando",
     state: "Mississippi",
     intro: [
-      "Hernando has the pair Goodwill uses in a few towns: a full store on McIngvale with evening hours, and a bargain barn on East Commerce that closes at 6pm.",
-      "Neither is a pay-by-the-pound outlet. From Southaven, these are the closest extra shops after Stateline Road.",
+      "Hernando has one Goodwill: Hernando East at 2670 McIngvale Road, open until 8pm Monday through Saturday and 10am–6pm Sunday. It is also a donation center.",
+      "The Goodwill outlet at 480 East Commerce Street closed on December 11, 2026. It moved to 3700 Hickory Hill Road in Memphis.",
     ],
   },
   {
@@ -1045,6 +1096,11 @@ export const cities: City[] = [
       "Olive Branch has no Goodwill shop on the Memphis map. It has two attended donation centers: 6431 Goodman Road and 7058 Hacks Cross.",
       "To buy, cross into Southaven at 925 Stateline Road West, or Collierville at Carriage Crossing. Those are the shops. These two addresses are not.",
     ],
+    unconfirmed: [
+      "Warriors Center USA Thrift Store, 7142 Mississippi 305",
+      "Olive Branch Community Thrift Shop, 10947 Highway 178",
+      "Threaded Heart, 6229 Mississippi 305",
+    ],
   },
   {
     slug: "germantown",
@@ -1052,7 +1108,7 @@ export const cities: City[] = [
     state: "Tennessee",
     intro: [
       "Germantown has no Goodwill shop on this map. Kirby Parkway, 1825, is an attended donation center open seven days.",
-      "The nearest general shops are in Memphis: Quince Road has Kirby Gate as another drop-off, not a store. Use Union, Stage Road, or Riverdale if you want racks.",
+      "The nearest general shops are in Memphis: Goodwill Riverdale on Winchester, Goodwill Stage Road, and Blues City Thrift on Quince Road. Kirby Gate, also on Quince, is another drop-off.",
     ],
   },
   {
@@ -1061,7 +1117,7 @@ export const cities: City[] = [
     state: "Mississippi",
     intro: [
       "Horn Lake’s Goodman Road pin is a drop-off, 2540 Goodman Road, seven days, 9am to 6pm. There is no shop at that address.",
-      "The Southaven store is 925 Stateline Road West. Hernando adds a full store and a bargain barn if one shop is not enough.",
+      "The Southaven store is 925 Stateline Road West. The Hernando East Goodwill is the next one south if one shop is not enough.",
     ],
   },
   {
@@ -1088,9 +1144,12 @@ export const fits: Fit[] = [
   {
     slug: "donate",
     title: "Where to donate",
-    description: "Goodwill attended donation centers. Not shops. The search is “where do I donate clothes,” and a store page is the wrong answer.",
+    heading: "Where to donate clothes in Memphis",
+    seoTitle: "Where to Donate Clothes in Memphis: Drop-Off Hours | Racks",
+    description: "Addresses and hours for 27 Goodwill donation centers around Memphis, plus who picks up furniture and large items.",
     body: [
       "People search this as often as they search for a store, and the map answers it badly by using the same pin style for both. Every row here is a drop-off Goodwill printed as an attended donation center.",
+      "For furniture and large items, two stores arrange pickups. Habitat ReStore schedules them through its site or at (901) 737-8673 and does not take clothing. Legacy Thrift schedules them at (901) 634-7275.",
       "You cannot buy at these addresses. Sunday hours below are the donation hours, not store hours. The Collierville Market Boulevard pin is permanently closed and stays on the list so the old suite does not get a bag of clothes.",
     ],
     test: (store) => store.role === "dropoff" && !store.closed,
@@ -1098,7 +1157,9 @@ export const fits: Fit[] = [
   {
     slug: "sunday",
     title: "Open Sunday",
-    description: "Shops whose published hours include Sunday. Closed-Sunday stores are left off on purpose.",
+    heading: "Thrift stores open Sunday in Memphis and the Mid-South",
+    seoTitle: "Thrift Stores Open Sunday in Memphis & Nearby | Racks",
+    description: "Memphis-area thrift, vintage, and resale stores that are open on Sunday, with addresses and Sunday hours for each one.",
     body: [
       "A lot of charity shops in this metro take Sunday off. Goodwill Memphis stores on this map do not. Habitat ReStores do. The Junior League, Blues City, Legacy, the Salvation Army on Kirby Whitten, and Revive do not.",
       "Sunday here means the source printed a Sunday hour for a shop. Drop-off centers are on the donate page, even when they take bags on Sunday.",
@@ -1108,7 +1169,9 @@ export const fits: Fit[] = [
   {
     slug: "furniture",
     title: "Furniture",
-    description: "Shops a source actually says carry furniture, furnishings, or building-supply furniture.",
+    heading: "Thrift stores with furniture in Memphis",
+    seoTitle: "Used Furniture & Thrift Stores in Memphis, TN | Racks",
+    description: "Thrift stores in Memphis and Collierville that carry used furniture, including two Habitat ReStores, with addresses and hours.",
     body: [
       "Google Maps will not tell you which thrift door has a sofa. This page only lists shops where a source said furniture, home furnishings, or Habitat’s furniture and building supplies.",
       "Goodwill bargain barns are not on this page. Their maps do not say furniture. “Not stated” is not a quiet yes.",
@@ -1118,7 +1181,9 @@ export const fits: Fit[] = [
   {
     slug: "books",
     title: "Books",
-    description: "The two Goodwill bookstores, plus Legacy Thrift, which names books on the floor.",
+    heading: "Used books: Goodwill bookstores and thrift shops",
+    seoTitle: "Used Books: Collierville, Memphis & Tupelo Shops | Racks",
+    description: "Goodwill bookstores in Collierville and Tupelo, plus Legacy Thrift in Memphis, which also sells used books. Addresses and hours.",
     body: [
       "Most clothing floors are a bad answer to “thrift books.” Goodwill runs a bookstore in Collierville and one in Tupelo. Legacy Thrift on Macon names books among what it sells.",
       "Three shops is the whole honest set. A longer page would be filler.",
@@ -1127,18 +1192,22 @@ export const fits: Fit[] = [
   },
   {
     slug: "bargain",
-    title: "Bargain barns",
-    description: "The three Goodwill bargain floors. Cheaper leftovers. Not pay-by-the-pound bins.",
+    title: "Goodwill outlets and bargain barns",
+    heading: "Goodwill outlet and bargain barns in Memphis",
+    seoTitle: "Goodwill Outlet & Bins in Memphis, TN: Hours | Racks",
+    description: "The Goodwill outlet on Hickory Hill Road, plus the Stage Road and Millington bargain floors, with addresses and hours.",
     body: [
-      "Stage Road, Hernando, and Millington each put a bargain floor next to a full store. Weekday hours end at 6pm. Sunday is still 10am–6pm.",
-      "People search “Goodwill bins” and land on outlets in other states that sell by the pound. Mid-South Goodwill’s map does not list one of those. These three are the local cheaper floors.",
+      "Memphis Goodwill opened a new outlet at 3700 Hickory Hill Road on December 17, 2026. It replaced the Hernando outlet, which closed December 11. Stage Road and Millington each have a bargain floor next to a full store. All three keep the same hours: Monday–Saturday 9am–6pm, Sunday 10am–6pm.",
+      "If you are looking for the “Goodwill bins” in Memphis, start here. Goodwill’s own pages do not say whether these floors price by the pound. Bin directories say Stage Road does. Call Goodwill at (901) 323-6221 before a long drive.",
     ],
     test: (store) => store.role === "shop" && !store.closed && store.bargain === "yes",
   },
   {
     slug: "kids",
     title: "Kids and toys",
-    description: "Legacy is the only shop whose source names toys and games. Once Upon a Child is named without hours, so it is not a row.",
+    heading: "Thrift stores for kids’ clothes and toys in Memphis",
+    seoTitle: "Kids’ Thrift Stores in Memphis: Clothes & Toys | Racks",
+    description: "Where to find used kids’ clothes, toys, and games in Memphis, with the address and hours for Legacy Thrift on Macon Road.",
     body: [
       "Hey Memphis (October 11, 2026) says Once Upon a Child buys and sells kids’ clothing, shoes, toys, furniture, and baby gear in Cordova, Collierville, and Southaven. The same paragraph says to check each store’s own page for hours. No street address and no hours were printed, so those three doors are not listings.",
       "Legacy Thrift on Macon names toys and games on the floor. It is open Monday, Wednesday, Friday, and Saturday, 10am–4pm. That is the one row this filter can defend.",
@@ -1152,18 +1221,22 @@ export const chains: Chain[] = [
   {
     slug: "goodwill",
     title: "Goodwill shops",
-    description: "Every Goodwill retail door on the Memphis map. Bargain barns and bookstores included. Drop-offs are not.",
+    heading: "Goodwill stores in Memphis and the Mid-South",
+    seoTitle: "Goodwill Stores in Memphis, TN: Locations & Hours | Racks",
+    description: "Every Goodwill store, outlet, and bookstore in the Memphis area, with hours. Donation-only centers are on their own page.",
     body: [
       "“Goodwill near me” is the search. The official map uses similar pins for stores, bargain barns, bookstores, and attended donation centers. This page is only the doors that sell.",
-      "Austin Peay Highway is permanently closed and is left off. The store titled Tupelo sits at 1046 Cross Creek Drive in Saltillo. Mid-South Goodwill does not list a pay-by-the-pound outlet.",
-      "The bargain barns at Stage Road, Hernando, and Millington close at 6pm on weekdays. The full stores next to them stay open later. They are separate rows because the hours are not the same.",
+      "Austin Peay Highway is permanently closed and is left off. The store titled Tupelo sits at 1046 Cross Creek Drive in Saltillo. The newest location is the Hickory Hill Outlet in Memphis, open since December 17, 2026. The Hernando outlet it replaced is closed.",
+      "The outlet and the bargain floors at Stage Road and Millington close at 6pm. The full stores next to them stay open later. They are separate rows because the hours are not the same.",
     ],
     test: (store) => store.role === "shop" && !store.closed && store.name.startsWith("Goodwill"),
   },
   {
     slug: "habitat",
     title: "Habitat ReStore",
-    description: "Both Greater Memphis ReStores. Furniture and building supplies. Closed Sunday and Monday.",
+    heading: "Habitat ReStore: Memphis and Collierville",
+    seoTitle: "Habitat ReStore Memphis & Collierville: Hours | Racks",
+    description: "Addresses, phone, and hours for both Memphis-area Habitat ReStores. Used furniture and building supplies. Closed Sunday and Monday.",
     body: [
       "Habitat prints two shops: 7130 Winchester Road in Memphis and 920 West Poplar in Collierville. Both are Tuesday–Saturday 11am–5pm, closed Sunday and Monday, phone (901) 737-8673.",
       "A Sunday furniture search should not land here. Riverdale Goodwill, down Winchester, does open Sunday, and it is a clothing thrift, not a ReStore.",
@@ -1173,7 +1246,9 @@ export const chains: Chain[] = [
   {
     slug: "vintage",
     title: "Vintage shops",
-    description: "Flashback, Second Kiss, and Blue Suede. Two of them are not walk-in all week.",
+    heading: "Vintage stores in Memphis",
+    seoTitle: "Vintage Stores in Memphis, TN: Addresses & Hours | Racks",
+    description: "Addresses and hours for Flashback, Second Kiss Vintage, and Blue Suede Vintage in Memphis, including which days each one is closed.",
     body: [
       "These are not donation thrifts. Flashback on Central is the Sunday-afternoon furniture stop. Second Kiss is closed Monday and Tuesday. Blue Suede is appointment-only Monday through Wednesday.",
       "Stacking all three on a Monday fails. Open today is the check. The Midtown loop is the order when the hours line up.",
@@ -1183,7 +1258,9 @@ export const chains: Chain[] = [
   {
     slug: "resale",
     title: "Resale, not donation",
-    description: "Plato’s Closet Cordova and Revive. They buy clothes. They are not a place to drop a bag.",
+    heading: "Resale and consignment shops in Memphis",
+    seoTitle: "Resale & Consignment Shops in Memphis, TN | Racks",
+    description: "Resale and consignment in the Memphis area: Plato’s Closet in Cordova and Revive Luxury Resale in East Memphis. Addresses and hours.",
     body: [
       "Hey Memphis names three other Plato’s doors, in Memphis, Collierville, and Southaven, and says those post their own hours. Only Cordova had a schedule in that guide, so only Cordova is a row. Cordova is open Sunday until 7pm.",
       "Revive is designer women’s consignment on Primacy Parkway, Tuesday–Saturday 10am–4pm. It does not take household donations.",
@@ -1196,17 +1273,17 @@ export const loops: Loop[] = [
   {
     slug: "southaven-hernando",
     title: "Southaven to Hernando",
-    description: "One shop in Southaven, then Hernando’s full store and bargain barn.",
-    stops: ["goodwill-southaven", "goodwill-hernando", "goodwill-hernando-bargain"],
+    description: "Two Goodwill stores in DeSoto County, about 12 miles apart in a straight line. Both open seven days a week.",
+    stops: ["goodwill-southaven", "goodwill-hernando"],
     body: [
       "Start at 925 Stateline Road West. Skip 57 Stateline and Goodman Road. Those are donation centers.",
-      "Then Hernando East on McIngvale if you still want a full floor with evening hours, and East Commerce if you want the bargain barn before 6pm.",
+      "Then drive south to Hernando East on McIngvale, open until 8pm Monday through Saturday. The old outlet on East Commerce closed December 11, 2026, so leave it off the route.",
     ],
   },
   {
     slug: "midtown",
     title: "Midtown vintage and Union",
-    description: "The Midtown Goodwill plus the vintage doors a clothing rack is not.",
+    description: "Goodwill on Union Avenue plus three Midtown-area vintage shops: Flashback, Second Kiss, and Blue Suede.",
     stops: ["goodwill-union", "flashback", "second-kiss", "blue-suede"],
     body: [
       "Union Avenue Goodwill is the general shop and it opens Sunday morning. Flashback on Central opens Sunday afternoon and is the furniture-and-vintage stop.",
@@ -1216,7 +1293,7 @@ export const loops: Loop[] = [
   {
     slug: "furniture",
     title: "Furniture day",
-    description: "Habitat’s two ReStores, then the Memphis shops that actually say furniture.",
+    description: "Two Habitat ReStores, then four Memphis shops that carry used furniture, with the days each one is closed.",
     stops: ["habitat-winchester", "habitat-collierville", "legacy-thrift", "blues-city", "repeat-boutique", "flashback"],
     body: [
       "Habitat is closed Sunday and Monday and is the building-supplies stop. Legacy is only four days a week. Repeat Boutique is closed Sunday. Blues City opens at noon and skips Sunday.",
@@ -1278,6 +1355,28 @@ export function chainBySlug(slug: string) {
 
 export function loopBySlug(slug: string) {
   return loops.find((loop) => loop.slug === slug) ?? null;
+}
+
+/** Straight-line miles, or null when either listing has no map point. */
+export function milesBetween(a: Store, b: Store) {
+  if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) return null;
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 3959 * 2 * Math.asin(Math.sqrt(h));
+}
+
+/** Nearest open shops to buy at, skipping listings at the same address. */
+export function nearestShops(place: Store, limit = 4) {
+  return openStores()
+    .filter((item) => item.slug !== place.slug)
+    .flatMap((item) => {
+      const miles = milesBetween(place, item);
+      return miles == null || miles < 0.1 ? [] : [{ store: item, miles }];
+    })
+    .sort((a, b) => a.miles - b.miles)
+    .slice(0, limit);
 }
 
 export function storesInCity(slug: string) {

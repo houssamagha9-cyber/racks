@@ -1,18 +1,39 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AdSlot } from "@/components/site/ad-slot";
 import { SearchForm } from "@/components/site/search-form";
 import { Shell } from "@/components/site/shell";
 import { PlaceGrid } from "@/components/site/place-card";
+import { cityHeading } from "@/lib/city-seo";
 import { cities, fits, openStores, stores } from "@/data/racks";
-import { faqLd, itemListLd, seoHead } from "@/lib/seo";
+import { Faq } from "@/components/site/faq";
+import { PlateImage } from "@/components/site/plate-image";
+import { faqLd, itemListLd, seoHead, siteLd } from "@/lib/seo";
+
+const HOME_FAQ = [
+  {
+    q: "Is there a Goodwill outlet in Memphis?",
+    a: "Yes. The Goodwill Hickory Hill Outlet opened December 17, 2026 at 3700 Hickory Hill Rd, Memphis, TN 38115. It is open Monday–Saturday 9am–6pm and Sunday 10am–6pm. It replaced the Hernando outlet, which closed December 11.",
+  },
+  {
+    q: "Which Memphis thrift stores are open on Sunday?",
+    a: "The Goodwill stores are open Sunday 10am–6pm. Flashback, Second Kiss Vintage, and Blue Suede Vintage open Sunday afternoon. Habitat ReStore, the Salvation Army, Blues City Thrift, Legacy Thrift, and Repeat Boutique are closed Sunday.",
+  },
+  {
+    q: "Where can I find used furniture in Memphis?",
+    a: "Habitat ReStore on Winchester Road and in Collierville, Legacy Thrift on Macon Road, Blues City Thrift on Quince Road, Repeat Boutique on Summer Avenue, and Flashback on Central Avenue all carry furniture.",
+  },
+  {
+    q: "Does Racks list donation drop-offs as thrift stores?",
+    a: "No. A location that only takes donations is on the donation page, not in the store list.",
+  },
+];
 
 export const Route = createFileRoute("/")({
   component: Home,
   head: () =>
     seoHead({
-      title: "Thrift stores in Memphis and the Mid-South — Racks",
+      title: "Thrift Stores in Memphis, TN & the Mid-South: Hours | Racks",
       description:
-        "Thrift stores in Memphis, Southaven, Collierville, Hernando, and nearby towns. Shops separated from donation centers, with Sunday, furniture, and books marked only when a source says so.",
+        "Find thrift stores in Memphis, Southaven, Collierville and nearby towns. Addresses, hours, Sunday openings, furniture, and where to donate.",
       path: "/",
       jsonLd: [
         itemListLd(
@@ -20,37 +41,24 @@ export const Route = createFileRoute("/")({
           "/",
           openStores().filter((item) => item.pick),
         ),
-        faqLd([
-          {
-            q: "Does Racks list donation drop-offs as thrift stores?",
-            a: "No. Shops and drop-offs are never the same list. A pin that only takes donations is not listed as a store.",
-          },
-          {
-            q: "How does Racks mark Sunday hours, furniture, and books?",
-            a: "Sunday, furniture, books, and bargain barns are filled in only when a source said so. If the source did not say, the field stays unstated.",
-          },
-          {
-            q: "Is Goodwill on Austin Peay Highway in Memphis still open?",
-            a: "No. Goodwill marks Goodwill Austin Peay at 3830 Austin Peay Highway, Memphis, TN 38128 permanently closed. Do not drive there.",
-          },
-        ]),
+        faqLd(HOME_FAQ),
+        siteLd(),
       ],
     }),
 });
 
 function Home() {
   const picks = openStores().filter((item) => item.pick);
-  const closed = stores.find((item) => item.closed);
+  const closed = stores.find((item) => item.slug === "goodwill-austin-peay");
   return (
     <Shell>
       <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-5 py-10 lg:grid-cols-2 lg:py-16">
         <div>
           <p className="text-sm text-brass">Memphis · Southaven · the Mid-South</p>
-          <h1 className="mt-3 text-5xl text-fg sm:text-6xl">Thrift stores you can actually plan.</h1>
+          <h1 className="mt-3 text-5xl text-fg sm:text-6xl">Thrift stores in Memphis and the Mid-South</h1>
           <p className="mt-4 max-w-xl text-lg text-muted">
-            Racks answers two searches people already type: thrift stores, and where to donate clothes. Shops and
-            drop-offs are never the same list. Sunday, furniture, books, and bargain barns are filled in only when a
-            source said so.
+            Addresses and hours for {openStores().length} thrift, vintage, and resale shops. See what is open now, what
+            opens Sunday, and who has furniture. Donation-only centers are kept on their own list.
           </p>
           <div className="mt-6">
             <SearchForm />
@@ -60,21 +68,31 @@ function Home() {
           </Link>
         </div>
         <figure className="overflow-hidden rounded-lg border border-line">
-          <img
+          <PlateImage
             src="/media/loft.jpg"
-            alt="A brick warehouse interior, a room plate, not a specific thrift store"
-            width={1728}
-            height={1152}
+            alt="Illustration: a brick warehouse interior, not a specific thrift store"
+            sizes="(min-width: 1024px) 550px, 100vw"
+            eager
             className="frame-photo w-full object-cover"
           />
           <figcaption className="px-4 py-3 text-sm text-muted">
-            Room plate. Not a photograph of a listed shop.
+            Illustration, not a photograph of a listed shop.
           </figcaption>
         </figure>
       </section>
-      <div className="mx-auto w-full max-w-6xl px-5">
-        <AdSlot placement="Homepage" />
-      </div>
+      <section className="mx-auto w-full max-w-6xl px-5">
+        <div className="rounded-lg border border-brass bg-surface p-5">
+          <h2 className="text-2xl text-fg">New: Goodwill opened an outlet in Hickory Hill</h2>
+          <p className="mt-2 max-w-3xl text-muted">
+            It opened December 17, 2026 at 3700 Hickory Hill Road, seven days a week. The Hernando outlet closed
+            December 11.{" "}
+            <Link to="/stores/$slug" params={{ slug: "goodwill-hickory-hill-outlet" }} className="text-brass">
+              Outlet address and hours
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
       {closed ? (
         <p className="mx-auto mt-8 w-full max-w-6xl px-5 text-sm text-muted">
           Do not drive to {closed.address}. Goodwill marks {closed.name} permanently closed.{" "}
@@ -86,7 +104,7 @@ function Home() {
       ) : null}
       <section className="mx-auto w-full max-w-6xl px-5 py-12">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-3xl text-fg">Cities with a real answer</h2>
+          <h2 className="text-3xl text-fg">Thrift stores by city</h2>
           <Link to="/cities" className="text-sm text-brass">
             All cities
           </Link>
@@ -99,15 +117,14 @@ function Home() {
                 params={{ slug: city.slug }}
                 className="block min-h-11 rounded-lg border border-line bg-surface px-4 py-4 hover:border-brass"
               >
-                <span className="text-xl text-fg">{city.name}</span>
-                <span className="mt-1 block text-sm text-muted">{city.state}</span>
+                <span className="text-xl text-fg">{cityHeading(city)}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
       <section className="mx-auto w-full max-w-6xl px-5 pb-4">
-        <h2 className="text-3xl text-fg">The fields a map hides</h2>
+        <h2 className="text-3xl text-fg">Find what you need</h2>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {fits.map((fit) => (
             <li key={fit.slug}>
@@ -116,7 +133,7 @@ function Home() {
                 params={{ slug: fit.slug }}
                 className="block rounded-lg border border-line px-4 py-4 hover:border-brass"
               >
-                <span className="text-xl text-fg">{fit.title}</span>
+                <span className="text-xl text-fg">{fit.heading}</span>
                 <span className="mt-1 block text-sm text-muted">{fit.description}</span>
               </Link>
             </li>
@@ -124,7 +141,7 @@ function Home() {
         </ul>
       </section>
       <section className="mx-auto w-full max-w-6xl px-5 py-8">
-        <h2 className="text-3xl text-fg">The names people type</h2>
+        <h2 className="text-3xl text-fg">Goodwill, Habitat, and vintage</h2>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           <li>
             <Link to="/chains/$slug" params={{ slug: "goodwill" }} className="block rounded-lg border border-line px-4 py-4 hover:border-brass">
@@ -158,6 +175,9 @@ function Home() {
           <PlaceGrid places={picks} />
         </div>
       </section>
+      <div className="mx-auto w-full max-w-6xl px-5 pb-12">
+        <Faq title="Common questions" rows={HOME_FAQ} />
+      </div>
     </Shell>
   );
 }

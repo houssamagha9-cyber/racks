@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { chains, cities, fits, loops, stores } from "@/data/racks";
+import { canonicalHref } from "@/lib/seo";
+
+/** Change this only when page content really changes. Google ignores dates that move for no reason. */
+const LAST_CONTENT_UPDATE = "2026-12-22";
 
 function paths() {
   const urls = [
@@ -11,16 +15,15 @@ function paths() {
     "/chains",
     "/loops",
     "/stores",
-    "/advertise",
-    "/grow",
-    "/badge",
+    "/privacy",
   ];
   for (const city of cities) urls.push(`/cities/${city.slug}`);
   for (const fit of fits) urls.push(`/fits/${fit.slug}`);
   for (const chain of chains) urls.push(`/chains/${chain.slug}`);
   for (const loop of loops) urls.push(`/loops/${loop.slug}`);
   for (const store of stores) {
-    if (!store.closed) urls.push(`/stores/${store.slug}`);
+    // Closed shops stay: people still search the old address. Closed drop-offs do not.
+    if (!store.closed || store.role === "shop") urls.push(`/stores/${store.slug}`);
   }
   return urls;
 }
@@ -28,12 +31,11 @@ function paths() {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const origin = new URL(request.url).origin;
+      GET: async () => {
         const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths()
-  .map((path) => `  <url><loc>${origin}${path === "/" ? "/" : path}</loc></url>`)
+  .map((path) => `  <url><loc>${canonicalHref(path)}</loc><lastmod>${LAST_CONTENT_UPDATE}</lastmod></url>`)
   .join("\n")}
 </urlset>
 `;

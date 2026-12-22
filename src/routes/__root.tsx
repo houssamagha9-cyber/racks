@@ -5,6 +5,14 @@ import appCss from "../styles.css?url";
 
 const APP_NAME = "Racks";
 
+/**
+ * Google Analytics visit counter. Runs only on the real site (racksthrift.com),
+ * never in the Grok preview or on vercel.app test links. Visiting any page with
+ * ?notrack=1 stops counting on that browser (owner opt-out); ?notrack=0 undoes it.
+ */
+const GA_ID = "G-YXC2SJVRES";
+const GA_LOADER = `(function(){try{var h=location.hostname;if(h!=="www.racksthrift.com"&&h!=="racksthrift.com")return;var q=new URLSearchParams(location.search).get("notrack");if(q==="1")localStorage.setItem("racks.notrack","1");if(q==="0")localStorage.removeItem("racks.notrack");if(localStorage.getItem("racks.notrack")==="1")return;}catch(e){}window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag("js",new Date());window.gtag("config","${GA_ID}");var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}";document.head.appendChild(s);})();`;
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -31,6 +39,7 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
       { rel: "sitemap", type: "application/xml", href: "/sitemap.xml" },
     ],
+    scripts: [{ children: GA_LOADER }],
   }),
   component: () => (
     <html lang="en" className="antialiased" suppressHydrationWarning>

@@ -6,8 +6,8 @@ import { seoHead } from "@/lib/seo";
 export const Route = createFileRoute("/cities/")({
   head: () =>
     seoHead({
-      title: "Thrift stores by city — Racks",
-      description: "City pages for Memphis, Southaven, and the towns where a shop or a drop-off needs a straight answer.",
+      title: "Thrift Stores by City: Memphis & Mid-South | Racks",
+      description: "Thrift stores and donation centers in Memphis, Southaven, Collierville, Hernando, Millington, Cordova, Tupelo, and more, with addresses and hours.",
       path: "/cities",
     }),
   component: CitiesPage,
@@ -20,7 +20,7 @@ function CitiesPage() {
   return (
     <Shell>
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
-        <h1 className="text-5xl text-fg">Cities</h1>
+        <h1 className="text-5xl text-fg">Thrift stores by city</h1>
         <p className="mt-3 max-w-2xl text-muted">
           A city page exists when the copy can tell shops from drop-off pins. A town with one verified Goodwill and
           nothing else to warn you about stays a shop page, so it is not a thin roundup.

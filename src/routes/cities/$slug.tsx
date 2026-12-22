@@ -1,30 +1,32 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { AdSlot } from "@/components/site/ad-slot";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PinPreview } from "@/components/site/pin-preview";
 import { PlaceGrid } from "@/components/site/place-card";
 import { Shell } from "@/components/site/shell";
 import { cityBySlug, dropsInCity, stores, storesInCity } from "@/data/racks";
-import { breadcrumbLd, itemListLd, seoHead } from "@/lib/seo";
+import { Faq } from "@/components/site/faq";
+import { cityDescription, cityFaq, cityHeading, cityTitle } from "@/lib/city-seo";
+import { breadcrumbLd, faqLd, itemListLd, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/cities/$slug")({
-  loader: ({ params }) => ({ slug: params.slug }),
+  loader: ({ params }) => {
+    if (!cityBySlug(params.slug)) throw notFound();
+    return { slug: params.slug };
+  },
+  notFoundComponent: Missing,
   head: ({ loaderData }) => {
     const city = cityBySlug(loaderData?.slug ?? "");
     const shops = storesInCity(loaderData?.slug ?? "");
     const drops = dropsInCity(loaderData?.slug ?? "");
-    const title = !city
-      ? "City — Racks"
-      : shops.length
-        ? `Thrift stores in ${city.name} — Racks`
-        : `Where to donate clothes in ${city.name} — Racks`;
+    const title = city ? cityTitle(city) : "City — Racks";
     const path = city ? `/cities/${city.slug}` : "/cities";
     return seoHead({
       title,
-      description: city?.intro[0] ?? "Thrift stores by city.",
+      description: city ? cityDescription(city) : "Thrift stores by city.",
       path,
       jsonLd: city
         ? [
-            itemListLd(title.replace(" — Racks", ""), path, [...shops, ...drops]),
+            itemListLd(cityHeading(city), path, [...shops, ...drops]),
+            faqLd(cityFaq(city)),
             breadcrumbLd([
               { name: "Racks", path: "/" },
               { name: city.name, path },
@@ -39,21 +41,10 @@ export const Route = createFileRoute("/cities/$slug")({
 function CityPage() {
   const { slug } = Route.useLoaderData();
   const city = cityBySlug(slug);
-  if (!city) {
-    return (
-      <Shell>
-        <div className="mx-auto max-w-xl px-5 py-20">
-          <h1 className="text-4xl text-fg">That city is not a page</h1>
-          <Link to="/cities" className="mt-6 inline-flex min-h-11 items-center text-brass">
-            All cities
-          </Link>
-        </div>
-      </Shell>
-    );
-  }
+  if (!city) return <Missing />;
   const rows = storesInCity(city.slug);
   const drops = dropsInCity(city.slug);
-  const heading = rows.length ? `Thrift stores in ${city.name}` : `Where to donate clothes in ${city.name}`;
+  const heading = cityHeading(city);
   return (
     <Shell>
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
@@ -68,19 +59,21 @@ function CityPage() {
         </div>
         {rows.length > 0 ? (
           <>
-            <p className="mt-6 text-sm tabular-nums text-muted">{rows.length} open shops</p>
+            <h2 className="mt-8 text-3xl text-fg">
+              {rows.length === 1 ? "1 store" : `${rows.length} stores`} with addresses and hours
+            </h2>
             <div className="mt-4">
               <PlaceGrid places={rows} />
             </div>
           </>
         ) : (
-          <p className="mt-6 text-muted">No shop inside this city on the sourced list. The drop-offs are below.</p>
+          <p className="mt-6 text-muted">No store in this city has confirmed hours on this list yet. The donation centers are below.</p>
         )}
         {drops.length > 0 ? (
           <section className="mt-12">
-            <h2 className="text-3xl text-fg">Drop-off only</h2>
+            <h2 className="text-3xl text-fg">Donation centers in {city.name}</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted">
-              These take donations. They do not sell. A pin that looks like a store is the usual way this search goes wrong.
+              These take donations. They do not sell anything.
             </p>
             <div className="mt-4">
               <PlaceGrid places={drops} />
@@ -99,17 +92,35 @@ function CityPage() {
               ))}
           </p>
         ) : null}
+        {city.unconfirmed ? (
+          <section className="mt-12 max-w-3xl">
+            <h2 className="text-3xl text-fg">Other places to call first</h2>
+            <p className="mt-2 text-muted">
+              Local coverage and other directories name these places in {city.name}. Racks has not confirmed that they
+              are open or what their hours are, so call before you drive.
+            </p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-muted">
+              {city.unconfirmed.map((row) => (
+                <li key={row}>{row}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        <Faq title={`Thrifting and donating in ${city.name}`} rows={cityFaq(city)} />
         <PinPreview citySlug={city.slug} />
-        <div className="mt-8">
-          <AdSlot placement={`${city.name} city`} />
-        </div>
-        <p className="mt-4 text-sm text-muted">
-          Two featured pins per city.{" "}
-          <Link to="/advertise" className="text-brass">
-            The rate card
-          </Link>{" "}
-          is $49 a month, labeled sponsored, and it stops at two so the list stays usable.
-        </p>
+      </div>
+    </Shell>
+  );
+}
+
+function Missing() {
+  return (
+    <Shell>
+      <div className="mx-auto max-w-xl px-5 py-20">
+        <h1 className="text-4xl text-fg">That city is not a page</h1>
+        <Link to="/cities" className="mt-6 inline-flex min-h-11 items-center text-brass">
+          All cities
+        </Link>
       </div>
     </Shell>
   );

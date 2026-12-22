@@ -36,13 +36,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             Shops
           </Link>
           <Nav to="/cities" label="Cities" />
-          <Nav to="/fits" label="Filters" />
-          <Nav to="/chains" label="Names" />
+          <Nav to="/fits" label="By need" />
+          <Nav to="/chains" label="Goodwill & more" />
           <Nav to="/loops" label="Loops" />
           <Nav to="/compare" label={`Compare ${compare.length || ""}`.trim()} />
           <Nav to="/shortlist" label={`Shortlist ${shortlist.length}`} />
-          <Nav to="/advertise" label="Advertise" />
-          <Nav to="/grow" label="Playbook" />
         </nav>
       </header>
       <main id="content">{children}</main>
@@ -51,8 +49,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div>
             <p className="font-display text-2xl text-fg">Racks</p>
             <p className="mt-2 text-sm text-muted">
-              Thrift shops in Memphis and the Mid-South. A shop is listed only with an address from Goodwill’s map,
-              Habitat’s site, or the October 2026 Hey Memphis guide. Photographs are room plates, not the store.
+              Thrift shops in Memphis and the Mid-South. A shop is listed only with an address and hours from the
+              store’s own site or a dated local guide. Photographs are illustrations, not the store.
             </p>
           </div>
           <div>
@@ -84,6 +82,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Link>
               </li>
               <li>
+                <Link to="/fits/$slug" params={{ slug: "bargain" }} className="hover:text-fg">
+                  Goodwill outlet and bargain barns
+                </Link>
+              </li>
+              <li>
+                <Link to="/fits/$slug" params={{ slug: "furniture" }} className="hover:text-fg">
+                  Used furniture
+                </Link>
+              </li>
+              <li>
                 <Link to="/fits/$slug" params={{ slug: "donate" }} className="hover:text-fg">
                   Where to donate clothes
                 </Link>
@@ -109,8 +117,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Link>
               </li>
               <li>
-                <Link to="/grow" className="hover:text-fg">
-                  Why this is the directory format
+                <Link to="/privacy" className="hover:text-fg">
+                  Privacy
                 </Link>
               </li>
             </ul>
@@ -125,7 +133,7 @@ function Nav({
   to,
   label,
 }: {
-  to: "/cities" | "/fits" | "/chains" | "/loops" | "/compare" | "/shortlist" | "/advertise" | "/grow";
+  to: "/cities" | "/fits" | "/chains" | "/loops" | "/compare" | "/shortlist";
   label: string;
 }) {
   return (

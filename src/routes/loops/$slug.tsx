@@ -1,17 +1,21 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PlaceGrid } from "@/components/site/place-card";
 import { Shell } from "@/components/site/shell";
 import { getStore, loopBySlug } from "@/data/racks";
 import { breadcrumbLd, itemListLd, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/loops/$slug")({
-  loader: ({ params }) => ({ slug: params.slug }),
+  loader: ({ params }) => {
+    if (!loopBySlug(params.slug)) throw notFound();
+    return { slug: params.slug };
+  },
+  notFoundComponent: Missing,
   head: ({ loaderData }) => {
     const loop = loopBySlug(loaderData?.slug ?? "");
     const path = loop ? `/loops/${loop.slug}` : "/loops";
     const stops = loop ? loop.stops.map((item) => getStore(item)).filter((item) => item != null) : [];
     return seoHead({
-      title: loop ? `${loop.title} — Racks` : "Loop — Racks",
+      title: loop ? `${loop.title}: Thrift Store Route | Racks` : "Loop — Racks",
       description: loop?.description ?? "Thrift loop.",
       path,
       jsonLd: loop
@@ -31,18 +35,7 @@ export const Route = createFileRoute("/loops/$slug")({
 function LoopPage() {
   const { slug } = Route.useLoaderData();
   const loop = loopBySlug(slug);
-  if (!loop) {
-    return (
-      <Shell>
-        <div className="mx-auto max-w-xl px-5 py-20">
-          <h1 className="text-4xl text-fg">That loop is not a page</h1>
-          <Link to="/loops" className="mt-6 inline-flex min-h-11 items-center text-brass">
-            All loops
-          </Link>
-        </div>
-      </Shell>
-    );
-  }
+  if (!loop) return <Missing />;
   const stops = loop.stops.map((item) => getStore(item)).filter((item) => item != null);
   return (
     <Shell>
@@ -56,9 +49,23 @@ function LoopPage() {
             </p>
           ))}
         </div>
-        <div className="mt-8">
+        <h2 className="mt-8 text-3xl text-fg">{stops.length} stops</h2>
+        <div className="mt-4">
           <PlaceGrid places={stops} />
         </div>
+      </div>
+    </Shell>
+  );
+}
+
+function Missing() {
+  return (
+    <Shell>
+      <div className="mx-auto max-w-xl px-5 py-20">
+        <h1 className="text-4xl text-fg">That loop is not a page</h1>
+        <Link to="/loops" className="mt-6 inline-flex min-h-11 items-center text-brass">
+          All loops
+        </Link>
       </div>
     </Shell>
   );

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AdSlot } from "@/components/site/ad-slot";
 import { PinPreview } from "@/components/site/pin-preview";
 import { Shell } from "@/components/site/shell";
 import { type Store, stores } from "@/data/racks";
@@ -19,7 +18,7 @@ import {
 export const Route = createFileRoute("/open")({
   head: () =>
     seoHead({
-      title: "Thrift stores open today in Memphis — Racks",
+      title: "Thrift Stores Open Now in Memphis: Today’s Hours | Racks",
       description:
         "Which Mid-South thrift shops are open right now, in Memphis time, from the hours already printed on each listing. Donation centers stay on their own list.",
       path: "/open",
@@ -43,7 +42,7 @@ function OpenPage() {
     <Shell>
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
         <p className="text-sm text-brass">Memphis time · America/Chicago</p>
-        <h1 className="mt-2 text-5xl text-fg">What’s open right now</h1>
+        <h1 className="mt-2 text-5xl text-fg">Thrift stores open now in Memphis</h1>
         <p className="mt-4 max-w-2xl text-muted">
           The clock uses the hours already printed on each listing. A shop whose line did not parse is not called
           closed. Drop-offs are not mixed into the shop list. Call before you drive if the trip is long.
@@ -54,17 +53,6 @@ function OpenPage() {
         ) : (
           <p className="mt-6 text-sm text-muted">Checking Memphis time…</p>
         )}
-        <div className="mt-8">
-          <AdSlot placement="Open today" />
-        </div>
-        <p className="mt-4 text-sm text-muted">
-          The empty slot is where a display ad would sit after the page has visitors. A shop that wants the row above
-          it holds a{" "}
-          <Link to="/advertise" className="text-brass">
-            pin preview
-          </Link>
-          . Two per city, $49 a month on the rate card, and this phone’s preview is not a charge.
-        </p>
         <Week title="Shop hours, day by day" rows={shops} today={clock?.day ?? null} />
         <Week title="Drop-off hours, day by day" rows={drops} today={clock?.day ?? null} />
       </div>

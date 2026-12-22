@@ -1,8 +1,8 @@
 import type { Store } from "@/data/racks";
 import { openingHoursSpecification } from "@/lib/hours";
 
-/** Production host. Sitemap still uses the request origin so preview stays correct. */
-export const SITE_ORIGIN = "https://racks-seven.vercel.app";
+/** Production host. Canonicals, structured data, robots and the sitemap all use it. */
+export const SITE_ORIGIN = "https://www.racksthrift.com";
 
 export function canonicalHref(path: string) {
   if (path === "/" || path === "") return `${SITE_ORIGIN}/`;
@@ -72,7 +72,39 @@ export function faqLd(pairs: { q: string; a: string }[]) {
   };
 }
 
+/** Trim to a search-snippet length at a word boundary. */
+export function clip(text: string, max = 155) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.–-]+$/, "")}…`;
+}
+
+export function siteLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_ORIGIN}/#website`,
+        name: "Racks",
+        alternateName: ["Racks Thrift", "racksthrift.com"],
+        url: `${SITE_ORIGIN}/`,
+        publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE_ORIGIN}/#organization`,
+        name: "Racks",
+        url: `${SITE_ORIGIN}/`,
+        areaServed: "Memphis, Tennessee and the Mid-South",
+      },
+    ],
+  };
+}
+
 export function storeLd(place: Store) {
+  const zip = place.address.match(/\b(\d{5})$/)?.[1];
+  const street = place.address.split(`, ${place.city},`)[0];
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": place.role === "dropoff" ? "LocalBusiness" : "Store",
@@ -81,14 +113,14 @@ export function storeLd(place: Store) {
     url: canonicalHref(`/stores/${place.slug}`),
     address: {
       "@type": "PostalAddress",
-      streetAddress: place.address,
+      streetAddress: street,
       addressLocality: place.city,
       addressRegion: place.state,
+      ...(zip ? { postalCode: zip } : {}),
       addressCountry: "US",
     },
   };
   if (place.phone) data.telephone = place.phone;
-  if (place.website) data.sameAs = place.website;
   const hours = openingHoursSpecification(place.hours);
   if (!place.closed && hours.length > 0) data.openingHoursSpecification = hours;
   if (place.lat != null && place.lng != null) {
