@@ -6,8 +6,8 @@ import { seoHead } from "@/lib/seo";
 export const Route = createFileRoute("/loops/")({
   head: () =>
     seoHead({
-      title: "Thrift loops — Racks",
-      description: "Short driving loops that only stack shops whose hours can share a day.",
+      title: "Memphis Thrift Store Routes for a Day Out | Racks",
+      description: "Three thrifting routes around Memphis: Southaven to Hernando, Midtown vintage, and a furniture day, with the days each stop is closed.",
       path: "/loops",
     }),
   component: LoopsPage,
@@ -17,7 +17,7 @@ function LoopsPage() {
   return (
     <Shell>
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
-        <h1 className="text-5xl text-fg">Loops</h1>
+        <h1 className="text-5xl text-fg">Thrift store routes around Memphis</h1>
         <p className="mt-3 max-w-2xl text-muted">
           Three routes, not a pile of city clones. Each one says which door is closed which day.
         </p>
@@ -30,6 +30,7 @@ function LoopsPage() {
                 </Link>
               </h2>
               <p className="mt-2 text-sm text-muted">{loop.description}</p>
+              <p className="mt-2 text-sm text-muted">{loop.body.join(" ")}</p>
             </li>
           ))}
         </ul>

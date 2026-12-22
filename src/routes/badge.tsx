@@ -8,6 +8,7 @@ export const Route = createFileRoute("/badge")({
       title: "Listed on Racks — badge",
       description: "A badge a listed shop can put on its site. The link points back here. That is the backlink, earned not bought.",
       path: "/badge",
+      noindex: true,
     }),
   component: BadgePage,
 });

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AdSlot } from "@/components/site/ad-slot";
 import { PlaceGrid } from "@/components/site/place-card";
 import { HoursNow } from "@/components/site/open-mark";
 import { btnPrimary, Shell } from "@/components/site/shell";
@@ -8,12 +7,15 @@ import {
   cityBySlug,
   flagLabel,
   getStore,
+  nearestShops,
   kindLabel,
   rackSearch,
   stores,
+  type Store,
 } from "@/data/racks";
 import { bumpStat, holdPin, toggleCompare, toggleShortlist, useRacksStore } from "@/lib/venue-store";
-import { breadcrumbLd, seoHead, storeLd } from "@/lib/seo";
+import { PlateImage } from "@/components/site/plate-image";
+import { breadcrumbLd, clip, seoHead, storeLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/stores/$slug")({
   loader: ({ params }) => ({ slug: params.slug }),
@@ -22,9 +24,11 @@ export const Route = createFileRoute("/stores/$slug")({
     const city = place ? cityBySlug(place.citySlug) : null;
     const path = place ? `/stores/${place.slug}` : "/stores";
     return seoHead({
-      title: place ? `${place.name} — Racks` : "Shop — Racks",
-      description: place?.blurb ?? "Thrift shop.",
+      title: place ? placeTitle(place) : "Shop — Racks",
+      description: place ? placeDescription(place) : "Thrift shop.",
       path,
+      // Unknown addresses can still be a shop saved on this phone, so they render but stay out of search.
+      noindex: !place,
       jsonLd: place
         ? [
             storeLd(place),
@@ -39,6 +43,29 @@ export const Route = createFileRoute("/stores/$slug")({
   },
   component: PlacePage,
 });
+
+/** Adds the site name only when the title still fits in a search result. */
+function branded(title: string) {
+  return title.length <= 55 ? `${title} | Racks` : title;
+}
+
+function placeTitle(place: Store) {
+  if (place.role === "dropoff") {
+    const spot = place.name.replace("Goodwill drop-off, ", "");
+    const where = spot === place.city ? `${place.city}, ${place.state}` : `${spot}, ${place.city} ${place.state}`;
+    return branded(place.closed ? `Closed: Goodwill Donation Center, ${where}` : `Goodwill Donation Center, ${where}`);
+  }
+  const where = place.name.includes(place.city) ? place.state : `${place.city}, ${place.state}`;
+  return branded(`${place.name}, ${where}: ${place.closed ? "Permanently Closed" : "Hours & Address"}`);
+}
+
+function placeDescription(place: Store) {
+  if (place.closed) return clip(`${place.blurb} Old address: ${place.address}.`);
+  if (place.role === "dropoff") {
+    return clip(`Goodwill donation center at ${place.address}. Hours: ${place.hours}. Donations only, not a store. See the nearest Goodwill shops.`);
+  }
+  return clip(`${place.name}, ${place.address}. Hours: ${place.hours}. ${place.blurb}`);
+}
 
 function PlacePage() {
   const { slug } = Route.useLoaderData();
@@ -66,7 +93,8 @@ function PlacePage() {
   const city = cityBySlug(place.citySlug);
   const related = stores
     .filter((item) => item.citySlug === place.citySlug && item.slug !== place.slug && !item.closed && item.role === place.role)
-    .slice(0, 3);
+    .slice(0, 6);
+  const nearby = nearestShops(place);
   const saved = shortlist.includes(place.slug);
   const picked = compare.includes(place.slug);
   const pinned = pins.some((pin) => pin.slug === place.slug);
@@ -90,23 +118,15 @@ function PlacePage() {
         <h1 className="mt-3 text-5xl text-fg">{place.name}</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">{place.blurb}</p>
         <HoursNow hours={place.hours} closed={place.closed} />
-        <figure className="mt-6 overflow-hidden rounded-lg border border-line">
-          <img
-            src={place.image}
-            alt={place.imageAlt}
-            width={1728}
-            height={1152}
-            className="frame-photo w-full object-cover"
-          />
-          <figcaption className="px-4 py-3 text-sm text-muted">
-            Room plate. Not a picture from {place.name}.
-          </figcaption>
-        </figure>
-        <div className="mt-6 grid gap-4 lg:grid-cols-3">
-          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-2">
-            <Fact label="Address" value={place.address} />
+        <div className="mt-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Fact
+              label="Address"
+              value={place.address}
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.address)}`}
+            />
             <Fact label="Hours" value={place.hours} />
-            <Fact label="Phone" value={place.phone ?? "Not printed in the source"} />
+            <Fact label="Phone" value={place.phone ?? "Not listed"} href={place.phone ? telHref(place.phone) : undefined} />
             <Fact label="Kind" value={kindLabel[place.kind]} />
             <Fact label="Sunday" value={flagLabel(place.sunday)} />
             <Fact label="Furniture" value={flagLabel(place.furniture)} />
@@ -114,7 +134,6 @@ function PlacePage() {
             <Fact label="Bargain floor" value={flagLabel(place.bargain)} />
             <Fact label="Donation drop" value={flagLabel(place.donation)} />
           </div>
-          <AdSlot placement="Listing" size="card" />
         </div>
         <div className="mt-8 max-w-3xl space-y-4">
           {place.about.map((paragraph) => (
@@ -170,9 +189,38 @@ function PlacePage() {
           </p>
         ) : null}
         {pinNote ? <p className="mt-2 text-sm text-brass">{pinNote}</p> : null}
+        <figure className="mt-10 max-w-2xl overflow-hidden rounded-lg border border-line">
+          <PlateImage
+            src={place.image}
+            alt={place.imageAlt}
+            sizes="(min-width: 712px) 672px, 100vw"
+            className="frame-photo w-full object-cover"
+          />
+          <figcaption className="px-4 py-3 text-sm text-muted">
+            Illustration, not a picture of {place.name}.
+          </figcaption>
+        </figure>
+        {nearby.length > 0 ? (
+          <section className="mt-12 max-w-3xl">
+            <h2 className="text-3xl text-fg">Nearest shops to this address</h2>
+            <ul className="mt-4 space-y-3">
+              {nearby.map(({ store, miles }) => (
+                <li key={store.slug}>
+                  <Link to="/stores/$slug" params={{ slug: store.slug }} className="text-brass">
+                    {store.name}
+                  </Link>
+                  <span className="text-sm text-muted">
+                    {" "}
+                    · {miles.toFixed(1)} miles in a straight line · {store.hours}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {related.length > 0 ? (
           <section className="mt-12">
-            <h2 className="text-3xl text-fg">Also in {place.city}</h2>
+            <h2 className="text-3xl text-fg">{place.role === "shop" ? "More shops" : "More donation centers"} in {city?.name ?? place.city}</h2>
             <div className="mt-6">
               <PlaceGrid places={related} />
             </div>
@@ -183,11 +231,23 @@ function PlacePage() {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function telHref(phone: string) {
+  return `tel:+1${phone.replace(/ext.*$/, "").replace(/\D/g, "")}`;
+}
+
+function Fact({ label, value, href }: { label: string; value: string; href?: string }) {
   return (
     <div className="rounded-lg border border-line bg-surface px-4 py-3">
       <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 text-fg">{value}</p>
+      <p className="mt-1 text-fg">
+        {href ? (
+          <a href={href} className="underline underline-offset-4 hover:text-brass">
+            {value}
+          </a>
+        ) : (
+          value
+        )}
+      </p>
     </div>
   );
 }

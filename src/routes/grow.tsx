@@ -10,6 +10,7 @@ export const Route = createFileRoute("/grow")({
       description:
         "What Frey Chu actually did on the $150k thrift directory, what this site copies, and what no build can guarantee.",
       path: "/grow",
+      noindex: true,
     }),
   component: GrowPage,
 });
@@ -49,8 +50,8 @@ function GrowPage() {
           <h2 className="pt-4 text-3xl text-fg">The edge, specifically</h2>
           <p>
             Goodwill’s map plots shops and attended donation centers on the same pins, and it still plots a
-            permanently closed store on Austin Peay. National listicles do not say which Hernando door is the bargain
-            barn, or that the “Tupelo” store is in Saltillo. Racks is those distinctions: Sunday, furniture, books,
+            permanently closed store on Austin Peay. National listicles do not say which Millington door is the bargain
+            center, or that the “Tupelo” store is in Saltillo. Racks is those distinctions: Sunday, furniture, books,
             bargain floor, donation-at-this-door, and a closed warning. {openStores().length} open shops,{" "}
             {stores.filter((item) => item.closed).length} closed warning, {cities.length} city pages, {fits.length}{" "}
             filters. No invented hours.

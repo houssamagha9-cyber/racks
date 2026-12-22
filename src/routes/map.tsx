@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/site/shell";
-import { chains, cities, fits, loops, openStores, stores, storesInCity } from "@/data/racks";
+import { chains, cities, fits, loops, openStores, stores } from "@/data/racks";
+import { cityHeading } from "@/lib/city-seo";
 import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/map")({
@@ -30,7 +31,7 @@ function MapPage() {
             {cities.map((city) => (
               <li key={city.slug}>
                 <Link to="/cities/$slug" params={{ slug: city.slug }} className="text-brass">
-                  {storesInCity(city.slug).length ? `Thrift stores in ${city.name}` : `Donate clothes in ${city.name}`}
+                  {cityHeading(city)}
                 </Link>
               </li>
             ))}
@@ -42,14 +43,14 @@ function MapPage() {
             {fits.map((fit) => (
               <li key={fit.slug}>
                 <Link to="/fits/$slug" params={{ slug: fit.slug }} className="text-brass">
-                  {fit.title}
+                  {fit.heading}
                 </Link>
               </li>
             ))}
             {chains.map((chain) => (
               <li key={chain.slug}>
                 <Link to="/chains/$slug" params={{ slug: chain.slug }} className="text-brass">
-                  {chain.title}
+                  {chain.heading}
                 </Link>
               </li>
             ))}

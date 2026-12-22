@@ -12,6 +12,7 @@ export const Route = createFileRoute("/advertise")({
       title: "Advertise on Racks",
       description: "Featured pins are capped at two per city. Display slots stay empty until the pages have visitors.",
       path: "/advertise",
+      noindex: true,
     }),
   component: AdvertisePage,
 });

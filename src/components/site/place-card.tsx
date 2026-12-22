@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { flagLabel, kindLabel, type Store } from "@/data/racks";
 import { toggleCompare, toggleShortlist, useRacksStore } from "@/lib/venue-store";
 import { OpenMark } from "@/components/site/open-mark";
+import { PlateImage } from "@/components/site/plate-image";
 
 export function PlaceCard({ place }: { place: Store }) {
   const { shortlist, compare } = useRacksStore();
@@ -10,7 +11,12 @@ export function PlaceCard({ place }: { place: Store }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-200 hover:border-brass">
       <Link to="/stores/$slug" params={{ slug: place.slug }} className="frame-photo relative block overflow-hidden">
-        <img src={place.image} alt={place.imageAlt} width={1728} height={1152} className="h-full w-full object-cover" />
+        <PlateImage
+          src={place.image}
+          alt={place.imageAlt}
+          sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+          className="h-full w-full object-cover"
+        />
         <span className="absolute left-3 top-3 rounded-md bg-bg px-2 py-1 text-xs text-fg">{place.city}</span>
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">

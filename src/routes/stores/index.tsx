@@ -1,5 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { AdSlot } from "@/components/site/ad-slot";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { PlaceGrid } from "@/components/site/place-card";
 import { SearchForm } from "@/components/site/search-form";
 import { Shell } from "@/components/site/shell";
@@ -17,9 +16,11 @@ export const Route = createFileRoute("/stores/")({
       books: search.books === "yes" ? "yes" : "",
       bargain: search.bargain === "yes" ? "yes" : "",
     }),
+  // Keeps empty filters out of links, so crawlers see one clean /stores address.
+  search: { middlewares: [stripSearchParams(rackSearch())] },
   head: () =>
     seoHead({
-      title: "Thrift shops — Racks",
+      title: "All Memphis-Area Thrift Stores: Search & Filter | Racks",
       description: "Filter Mid-South thrift shops by city, Sunday hours, furniture, books, and bargain barns.",
       path: "/stores",
     }),
@@ -33,7 +34,7 @@ function BrowsePage() {
   return (
     <Shell>
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
-        <h1 className="text-5xl text-fg">Shops</h1>
+        <h1 className="text-5xl text-fg">All thrift stores</h1>
         <p className="mt-3 max-w-2xl text-muted">
           Closed doors and drop-off centers stay off this list until you search their name. Donation centers have their
           own page. “Not stated” means the source did not say. It does not mean no.{" "}
@@ -45,12 +46,9 @@ function BrowsePage() {
         <div className="mt-6">
           <SearchForm initial={search} />
         </div>
-        <p className="mt-6 text-sm tabular-nums text-muted">{rows.length} shops</p>
+        <h2 className="mt-8 text-3xl text-fg">{rows.length} shops</h2>
         <div className="mt-4">
           <PlaceGrid places={rows} />
-        </div>
-        <div className="mt-8">
-          <AdSlot placement="Shop index" />
         </div>
       </div>
     </Shell>
