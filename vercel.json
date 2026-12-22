@@ -1,17 +1,14 @@
 {
   "installCommand": "rm -rf node_modules && npm install --omit=dev --no-audit --no-fund",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "racks-seven.vercel.app" }],
-      "destination": "https://www.racksthrift.com/:path*",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/media/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ]
 }
