@@ -7,6 +7,7 @@ import { seoHead } from "@/lib/seo";
 import {
   DAY_NAMES,
   dayWindowLabel,
+  holidayWarning,
   liveStatus,
   memphisNow,
   parseHours,
@@ -62,6 +63,7 @@ function OpenPage() {
 
 function Live({ clock, shops, drops }: { clock: MemphisClock; shops: Store[]; drops: Store[] }) {
   const shopGroups = group(shops, clock);
+  if (clock.holiday) return <HolidayLive clock={clock} warning={holidayWarning(clock.holiday)} shops={shops} drops={drops} />;
   const dropOpen = drops.filter((store) => liveStatus(store.hours, store.closed, clock).kind === "open");
   return (
     <div className="mt-8">
@@ -84,6 +86,44 @@ function Live({ clock, shops, drops }: { clock: MemphisClock; shops: Store[]; dr
           <StatusList rows={dropOpen.map((store) => ({ store, phrase: statusPhrase(liveStatus(store.hours, false, clock)) ?? "" }))} />
         )}
       </section>
+    </div>
+  );
+}
+
+/** On a holiday the weekly hours are not evidence that a shop is open, so nothing is listed as open. */
+function HolidayLive({
+  clock,
+  warning,
+  shops,
+  drops,
+}: {
+  clock: MemphisClock;
+  warning: string;
+  shops: Store[];
+  drops: Store[];
+}) {
+  const usual = (rows: Store[]) =>
+    rows.flatMap((store) => {
+      const plan = parseHours(store.hours).days[clock.day];
+      if (!plan || plan.windows.length === 0) return [];
+      return [{ store, phrase: `Normal ${DAY_NAMES[clock.day]} hours ${dayWindowLabel(plan)}` }];
+    });
+  return (
+    <div className="mt-8">
+      <p className="text-sm tabular-nums text-muted">{clock.label}</p>
+      <section className="mt-4 rounded-lg border border-brass p-5">
+        <h2 className="text-3xl text-fg">Holiday hours today</h2>
+        <p className="mt-2 max-w-2xl text-fg">{warning}.</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          We do not have each shop’s holiday hours, so nothing is marked open today. The times below are the normal weekly
+          hours, not today’s.
+        </p>
+      </section>
+      <StatusBlock title={`Normally open on ${DAY_NAMES[clock.day]}s`} rows={usual(shops)} empty="No shop lists hours for this day." />
+      <details className="mt-6">
+        <summary className="min-h-11 cursor-pointer text-fg">Donation drop-offs · call first today</summary>
+        <StatusList rows={usual(drops)} />
+      </details>
     </div>
   );
 }

@@ -144,11 +144,50 @@ export function dayWindowLabel(plan: DayPlan): string {
   return `${formatMinutes(window.start)}–${formatMinutes(window.end)}`;
 }
 
-export type MemphisClock = { day: number; minutes: number; label: string };
+export type Holiday = { name: string; closes: "all-day" | "early" };
+
+/** Easter Sunday (Gregorian), as [month, day]. */
+function easter(year: number): [number, number] {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return [Math.floor(n / 31), (n % 31) + 1];
+}
+
+/**
+ * Days when the printed weekly hours cannot be trusted. We have no per-shop holiday hours,
+ * so these days replace "Open now" with a call-first warning instead of guessing.
+ */
+export function holidayOn(year: number, month: number, date: number): Holiday | null {
+  if (month === 1 && date === 1) return { name: "New Year’s Day", closes: "all-day" };
+  if (month === 12 && date === 24) return { name: "Christmas Eve", closes: "early" };
+  if (month === 12 && date === 25) return { name: "Christmas Day", closes: "all-day" };
+  if (month === 12 && date === 31) return { name: "New Year’s Eve", closes: "early" };
+  const firstOfNovember = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  if (month === 11 && date === 22 + ((11 - firstOfNovember) % 7)) return { name: "Thanksgiving Day", closes: "all-day" };
+  const [easterMonth, easterDate] = easter(year);
+  if (month === easterMonth && date === easterDate) return { name: "Easter Sunday", closes: "all-day" };
+  return null;
+}
+
+export function holidayWarning(holiday: Holiday): string {
+  return holiday.closes === "early"
+    ? `${holiday.name}: many shops close early. Call first`
+    : `${holiday.name}: many shops are closed. Call first`;
+}
+
+export type MemphisClock = { day: number; minutes: number; label: string; holiday?: Holiday | null };
 
 export function memphisNow(date = new Date()): MemphisClock {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Chicago",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
@@ -168,6 +207,7 @@ export function memphisNow(date = new Date()): MemphisClock {
     day: map[grab("weekday")] ?? 0,
     minutes: (Number.isFinite(hour) ? hour % 24 : 0) * 60 + (Number.isFinite(minute) ? minute : 0),
     label,
+    holiday: holidayOn(Number(grab("year")), Number(grab("month")), Number(grab("day"))),
   };
 }
 
@@ -175,6 +215,7 @@ export type LiveStatus =
   | { kind: "permanent" }
   | { kind: "unknown" }
   | { kind: "appointment" }
+  | { kind: "holiday"; holiday: Holiday }
   | { kind: "open"; until: string }
   | { kind: "later"; at: string }
   | { kind: "closed" };
@@ -188,6 +229,7 @@ export function liveStatus(hours: string, permanentlyClosed: boolean, clock: Mem
   if (plan.appointment && plan.windows.length === 0) return { kind: "appointment" };
   const window = plan.windows[0];
   if (!window) return { kind: "closed" };
+  if (clock.holiday) return { kind: "holiday", holiday: clock.holiday };
   if (clock.minutes >= window.start && clock.minutes < window.end) {
     return { kind: "open", until: formatMinutes(window.end) };
   }
@@ -198,6 +240,7 @@ export function liveStatus(hours: string, permanentlyClosed: boolean, clock: Mem
 export function statusPhrase(status: LiveStatus): string | null {
   if (status.kind === "open") return `Open now, until ${status.until}`;
   if (status.kind === "later") return `Opens today at ${status.at}`;
+  if (status.kind === "holiday") return holidayWarning(status.holiday);
   if (status.kind === "appointment") return "By appointment today";
   if (status.kind === "closed") return "Closed today";
   if (status.kind === "permanent") return "Permanently closed";
